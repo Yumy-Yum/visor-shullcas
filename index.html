@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+  <title>Shullcas | Visor de escenarios</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1220;--panel:#111c2c;--line:#24354a;--muted:#8fa3bb;--text:#e8f0f8;--cyan:#39c8d8;--blue:#3283ed;--amber:#f6b94c}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+    .app{min-height:100vh;display:grid;grid-template-rows:auto 1fr auto}.top{height:66px;display:flex;align-items:center;justify-content:space-between;padding:0 26px;border-bottom:1px solid var(--line);background:#0d1625}
+    .brand{display:flex;align-items:center;gap:12px}.mark{width:34px;height:34px;border-radius:11px;background:#123544;color:#5ee1e7;display:grid;place-items:center;font-weight:800;font-size:18px}.brand b{display:block;font-size:14px;letter-spacing:.02em}.brand small,.topright{color:var(--muted);font-size:12px}.topright{display:flex;align-items:center;gap:18px}.pill{padding:5px 9px;border:1px solid #654b22;border-radius:99px;color:#f7c76e;background:#392c18;font-size:11px;letter-spacing:.04em;text-transform:uppercase}
+    main{display:grid;grid-template-columns:310px 1fr;min-height:calc(100vh - 108px)}aside{padding:22px 18px;border-right:1px solid var(--line);background:#0e1827;overflow:auto}.section-label{font-size:10px;text-transform:uppercase;letter-spacing:.13em;color:#7890aa;font-weight:700;margin:1px 0 12px}.title{font-size:18px;margin:0 0 3px}.sub{margin:0;color:var(--muted);font-size:12px}.card{margin-top:19px;padding:15px;border:1px solid var(--line);border-radius:12px;background:#111d2d}.row{display:flex;justify-content:space-between;align-items:center;gap:12px}.row label{font-size:12px;color:#c6d4e3}.value{color:#73d7e2;font-variant-numeric:tabular-nums;font-weight:700}.unit{color:var(--muted);font-size:11px}.range{width:100%;accent-color:#45c6d1;margin:16px 0 6px}.ends{display:flex;justify-content:space-between;color:#758ba4;font-size:10px}.seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-top:12px}.seg button,.action{border:1px solid var(--line);background:#132238;color:#c8d5e3;border-radius:8px;padding:8px 5px;font:inherit;font-size:11px;cursor:pointer}.seg button.active{background:#173746;border-color:#267d8a;color:#8bebed}.toggle{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid #1c2b3e;color:#c5d3e2;font-size:12px}.toggle:last-child{border:0;padding-bottom:1px}.toggle input{accent-color:#36bfd0;width:16px;height:16px}.legend{display:grid;gap:10px;margin-top:4px}.legend div{display:flex;align-items:center;gap:9px;color:#aebed0;font-size:11px}.swatch{width:13px;height:13px;border-radius:4px}.note{margin-top:17px;padding:11px 12px;border-left:2px solid var(--amber);background:#201d18;color:#c5b89c;font-size:11px;line-height:1.55}.action{margin-top:13px;width:100%;padding:10px;color:#dff9fa;border-color:#28616c;background:#12313a}.action:hover{background:#17424c}
+    .stage{position:relative;min-height:590px;overflow:hidden;background:radial-gradient(ellipse at 52% 45%,#16283a 0,#0b1422 58%,#09111d 100%)}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}.overlay{position:absolute;z-index:1;pointer-events:none}.maplabel{top:22px;left:24px}.maplabel b{font-size:13px}.maplabel small{display:block;color:#94a9bf;font-size:11px;margin-top:3px}.north{right:25px;top:20px;color:#d7e4ed;text-align:center;font-size:11px}.north span{font-size:20px;display:block}.scale{bottom:23px;left:25px;color:#b0c0d0;font-size:10px}.scale i{height:4px;width:76px;background:linear-gradient(90deg,#e7eff5 50%,transparent 50%);border:1px solid #d3e1e9;display:block;margin-bottom:5px}.hint{bottom:22px;right:25px;color:#8398ad;font-size:10px}.stats{position:absolute;right:20px;bottom:54px;display:flex;gap:8px;pointer-events:none}.stat{min-width:115px;padding:10px 12px;border:1px solid #263b50;border-radius:10px;background:#0d1928e8;backdrop-filter:blur(7px)}.stat small{color:#8499ae;display:block;font-size:10px}.stat b{font-size:16px;font-variant-numeric:tabular-nums}.stat em{font-size:10px;color:#8fa3b9;font-style:normal}.badge{position:absolute;top:20px;right:74px;padding:6px 9px;border-radius:6px;background:#121f2f;color:#aac0d5;border:1px solid #2a3d52;font-size:10px;pointer-events:none}
+    footer{border-top:1px solid var(--line);padding:10px 24px;color:#788da5;font-size:10px;display:flex;justify-content:space-between;gap:14px}.footer-right{color:#9badbf;text-align:right}
+    @media(max-width:850px){main{grid-template-columns:1fr}.stage{min-height:65vh;grid-row:1}aside{border-right:0;border-top:1px solid var(--line)}.top{padding:0 14px}.topright{gap:8px}.badge{right:16px;top:52px}.stats{right:12px;bottom:50px;gap:5px}.stat{min-width:92px;padding:8px}.hint{display:none}}
+    @media(max-width:500px){.topright .basin{display:none}.stats{left:12px;right:12px;justify-content:space-between}.maplabel{left:14px;top:14px}.north{right:14px;top:12px}footer{padding:9px 13px}.footer-right{display:none}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand"><div class="mark">≈</div><div><b>SHULLCAS · GEMELO DIGITAL</b><small>Explorador de escenarios hidrológicos</small></div></div>
+    <div class="topright"><span class="basin">Junín, Perú</span><span class="pill">Prototipo demostrativo</span></div>
+  </header>
+  <main>
+    <aside>
+      <div class="section-label">Escenario de lluvia</div>
+      <h1 class="title">Forzante de precipitación</h1><p class="sub">Ajusta la lluvia para explorar una respuesta visual.</p>
+      <div class="card">
+        <div class="row"><label for="rain">Intensidad de lluvia</label><span><b class="value" id="rainOut">35</b> <span class="unit">mm/h</span></span></div>
+        <input class="range" id="rain" type="range" min="0" max="120" value="35" aria-label="Intensidad de lluvia en milímetros por hora"><div class="ends"><span>0 mm/h</span><span>120 mm/h</span></div>
+        <div class="row" style="margin-top:16px"><label>Duración del evento</label><span class="value" id="durationOut">3 h</span></div>
+        <input class="range" id="duration" type="range" min="1" max="12" value="3" aria-label="Duración de la lluvia en horas"><div class="ends"><span>1 h</span><span>12 h</span></div>
+        <div class="section-label" style="margin:14px 0 0">Periodo de retorno conceptual</div>
+        <div class="seg" role="group" aria-label="Periodo de retorno"><button data-period="10">10 años</button><button class="active" data-period="50">50 años</button><button data-period="100">100 años</button></div>
+      </div>
+      <div class="section-label" style="margin-top:22px">Capas del visor</div>
+      <div class="card" style="margin-top:0;padding:8px 14px">
+        <label class="toggle">Terreno 3D <input id="terrainToggle" type="checkbox" checked></label>
+        <label class="toggle">Red de drenaje <input id="riverToggle" type="checkbox" checked></label>
+        <label class="toggle">Mancha de agua ilustrativa <input id="floodToggle" type="checkbox" checked></label>
+      </div>
+      <div class="section-label" style="margin-top:22px">Leyenda</div>
+      <div class="legend"><div><i class="swatch" style="background:#547e69"></i>Terreno elevado</div><div><i class="swatch" style="background:#87946c"></i>Valle y ladera baja</div><div><i class="swatch" style="background:#29a7ce"></i>Agua ilustrativa</div><div><i class="swatch" style="background:#40d2dc"></i>Eje de drenaje</div></div>
+      <div class="note"><b>Uso demostrativo.</b> El relieve, el cauce y la extensión de agua son sintéticos. No representan topografía ni resultados hidráulicos medidos del Shullcas.</div>
+      <button class="action" id="reset">↺ &nbsp; Restablecer vista</button>
+    </aside>
+    <section class="stage" id="stage" aria-label="Visor tridimensional interactivo">
+      <canvas id="view"></canvas>
+      <div class="overlay maplabel"><b>Subcuenca del río Shullcas</b><small>Vista conceptual · relieve sintético</small></div>
+      <div class="badge">ARRASTRA PARA ROTAR · RUEDA PARA ACERCAR</div>
+      <div class="overlay north"><span>↑</span>N</div>
+      <div class="scale"><i></i>Escala visual no georreferenciada</div>
+      <div class="hint">Ratón: arrastrar para rotar · rueda para zoom</div>
+      <div class="stats"><div class="stat"><small>Precipitación total</small><b id="totalOut">105</b> <em>mm</em></div><div class="stat"><small>Caudal de escenario</small><b id="flowOut">—</b> <em>m³/s*</em></div><div class="stat"><small>Profundidad ilustrativa</small><b id="depthOut">—</b> <em>m*</em></div></div>
+    </section>
+  </main>
+  <footer><span>* Valores ilustrativos calculados para esta demostración; no son una predicción calibrada.</span><span class="footer-right">Siguiente etapa: cargar un DEM, cauce y datos observados con fuente y resolución documentadas.</span></footer>
+</div>
+<script>
+(()=>{
+  const canvas=document.getElementById('view'),ctx=canvas.getContext('2d');
+  const $=id=>document.getElementById(id);let yaw=-.32,pitch=.62,zoom=1,drag=null;
+  const N=61,pts=[];
+  function elev(x,z){const valley=Math.exp(-Math.pow((z-(.12+.2*Math.sin(x*2.5)))/.24,2));const ridge=.22*Math.sin(x*2.1+z)*Math.cos(z*2.5)+.12*Math.sin(z*4+x);return .42+ridge-.38*valley+.13*Math.sin(x*5+z*2)*Math.cos(z*5)}
+  for(let j=0;j<N;j++){pts[j]=[];for(let i=0;i<N;i++){let x=i/(N-1)*2-1,z=j/(N-1)*2-1;pts[j][i]={x,z,y:elev(x,z)}}}
+  function size(){let r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);draw()}
+  function project(p,w,h){let cy=Math.cos(yaw),sy=Math.sin(yaw),x=p.x*cy-p.z*sy,z=p.x*sy+p.z*cy;let cp=Math.cos(pitch),sp=Math.sin(pitch);let yy=p.y*cp-z*sp,zz=p.y*sp+z*cp;let scale=Math.min(w*.49,h*.82)*zoom,depth=2.7+zz;let persp=2.7/depth;return {x:w*.51+x*scale*persp,y:h*.51+yy*scale*persp,depth}}
+  function hex(c){return c.match(/[\da-f]{2}/gi).map(s=>parseInt(s,16))}
+  function terrainColor(y){let t=Math.max(0,Math.min(1,(y-.05)/.78));let a=hex('83916d'),b=hex('557963');return `rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(',')})`}
+  function path(points,close=true){ctx.beginPath();points.forEach((p,k)=>k?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));if(close)ctx.closePath()}
+  function currentPeriod(){return +document.querySelector('[data-period].active').dataset.period}
+  function draw(){let r=canvas.getBoundingClientRect(),w=r.width,h=r.height;if(!w||!h)return;ctx.clearRect(0,0,w,h);
+    const terrainOn=$('terrainToggle').checked,floodOn=$('floodToggle').checked,riverOn=$('riverToggle').checked;
+    if(terrainOn){let tris=[];for(let j=0;j<N-1;j++)for(let i=0;i<N-1;i++){let a=pts[j][i],b=pts[j][i+1],c=pts[j+1][i+1],d=pts[j+1][i];[[a,b,c],[a,c,d]].forEach(t=>{let ps=t.map(p=>project(p,w,h));tris.push({ps,depth:ps.reduce((s,p)=>s+p.depth,0)/3,y:t.reduce((s,p)=>s+p.y,0)/3})})}tris.sort((a,b)=>b.depth-a.depth);for(const t of tris){path(t.ps);ctx.fillStyle=terrainColor(t.y);ctx.fill();ctx.strokeStyle='rgba(177,199,175,.09)';ctx.lineWidth=.35;ctx.stroke()}}
+    // A wandering cyan stream through the valley.
+    let river=[];for(let k=0;k<=100;k++){let x=-.95+1.9*k/100,z=.12+.2*Math.sin(x*2.5);river.push(project({x,y:elev(x,z)+.018,z},w,h))}
+    if(floodOn){const rain=+$('rain').value,dur=+$('duration').value,period=currentPeriod();let width=.055+rain/120*.22+dur/12*.055+(period-10)/90*.025;let banks=[];for(let k=0;k<=100;k++){let x=-.95+1.9*k/100,z=.12+.2*Math.sin(x*2.5),ww=width*(.72+.28*Math.sin(k/100*Math.PI));banks.push({x,y:elev(x,z)+.015,z:z-ww},{x,y:elev(x,z)+.015,z:z+ww})}let top=[],bot=[];for(let k=0;k<=100;k++){top.push(project(banks[k*2],w,h));bot.push(project(banks[k*2+1],w,h))}path([...top,...bot.reverse()]);ctx.fillStyle='rgba(31,153,203,.55)';ctx.fill();ctx.strokeStyle='rgba(94,216,239,.8)';ctx.lineWidth=1;ctx.stroke()}
+    if(riverOn){ctx.save();ctx.lineCap='round';ctx.lineJoin='round';path(river,false);ctx.strokeStyle='rgba(31,83,110,.8)';ctx.lineWidth=7;ctx.stroke();ctx.strokeStyle='#41d5df';ctx.lineWidth=2.6;ctx.stroke();ctx.restore()}
+    // Subtle contour-like terrain guidance lines.
+    if(terrainOn){ctx.strokeStyle='rgba(215,229,204,.17)';ctx.lineWidth=.6;for(let z=-.8;z<=.81;z+=.2){ctx.beginPath();for(let k=0;k<=80;k++){let x=-1+2*k/80,p=project({x,z,y:elev(x,z)+.002},w,h);k?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)}ctx.stroke()}}
+  }
+  function update(){let rain=+$('rain').value,dur=+$('duration').value,period=currentPeriod(); $('rainOut').textContent=rain;$('durationOut').textContent=dur+' h';$('totalOut').textContent=rain*dur;let q=Math.round((rain*dur*.31+rain*1.15)*(1+(period-10)/250));let depth=Math.max(0,(rain/120*.75+dur/12*.2+(period-10)/90*.13));$('flowOut').textContent=q;$('depthOut').textContent=depth.toFixed(2);draw()}
+  canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-drag.x)*.009;pitch=Math.max(.25,Math.min(1.05,pitch+(e.clientY-drag.y)*.006));drag={x:e.clientX,y:e.clientY};draw()});canvas.addEventListener('pointerup',()=>drag=null);canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.62,Math.min(1.7,zoom*(e.deltaY<0?1.08:.92)));draw()},{passive:false});
+  ['rain','duration'].forEach(id=>$(id).addEventListener('input',update));['terrainToggle','riverToggle','floodToggle'].forEach(id=>$(id).addEventListener('change',draw));document.querySelectorAll('[data-period]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-period]').forEach(x=>x.classList.remove('active'));b.classList.add('active');update()}));$('reset').addEventListener('click',()=>{yaw=-.32;pitch=.62;zoom=1;draw()});new ResizeObserver(size).observe($('stage'));size();update();
+})();
+</script>
+</body>
+</html>
